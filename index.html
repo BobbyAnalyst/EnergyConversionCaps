@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=375, initial-scale=1.0">
+<title>Mergedom — Energy Coin Cap Mockup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #2c1810;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── Phone Frame ── */
+  .phone {
+    width: 375px;
+    min-height: 780px;
+    background: linear-gradient(180deg, #3d6b4f 0%, #4a7d5e 20%, #6b8f5e 40%, #8b7355 60%, #7a6548 80%, #5a4a38 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Blurred game background hint */
+  .phone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 1;
+  }
+
+  /* ── Top HUD bar ── */
+  .hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    background: rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    z-index: 2;
+    padding: 0 12px;
+  }
+  .hud-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 12px;
+    padding: 3px 10px 3px 6px;
+  }
+  .hud-item .hud-icon { font-size: 14px; }
+  .hud-item .hud-val {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  /* ── Popup ── */
+  .popup {
+    width: 330px;
+    background: linear-gradient(180deg, #2B8ED8 0%, #1B6FC0 30%, #1560B0 60%, #1050A0 100%);
+    border-radius: 20px;
+    border: 5px solid #2B8ED8;
+    padding: 0 14px 20px;
+    position: relative;
+    z-index: 10;
+    box-shadow:
+      0 0 0 2px #0a3a6e,
+      0 10px 40px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  /* ── Title ── */
+  .title-bar {
+    text-align: center;
+    margin-top: -16px;
+    margin-bottom: 14px;
+  }
+  .title-pill {
+    display: inline-block;
+    background: linear-gradient(180deg, #1B6FC0 0%, #0D4F99 100%);
+    border: 3px solid #F5C842;
+    border-radius: 24px;
+    padding: 4px 36px 6px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  }
+  .title-pill span {
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    text-shadow:
+      0 2px 0 #0a3a6e,
+      1px 1px 0 #0a3a6e,
+      -1px -1px 0 #0a3a6e,
+      1px -1px 0 #0a3a6e,
+      -1px 1px 0 #0a3a6e;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Close Button ── */
+  .close-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(180deg, #ef4444 0%, #c81e1e 100%);
+    border: 3px solid #F5C842;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    z-index: 20;
+  }
+  .close-btn span {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+    margin-top: -1px;
+  }
+
+  /* ── Top Row (2 cards) ── */
+  .top-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  /* ── Card base ── */
+  .card {
+    background: linear-gradient(180deg, #FFF5E0 0%, #F5DEB8 50%, #EDD5A8 100%);
+    border-radius: 14px;
+    border: 2.5px solid #D4C4A0;
+    padding: 14px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      0 3px 6px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+  }
+
+  /* ── Wide IAP cards ── */
+  .card-wide {
+    flex-direction: row;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+  .card-wide .bolt-group { flex-shrink: 0; }
+  .card-wide .card-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-wide .amount-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: #8B7355;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* ── Lightning bolt icons (CSS-drawn) ── */
+  .bolt-group {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 2px;
+    height: 50px;
+    align-items: center;
+    justify-content: center;
+  }
+  .bolt {
+    width: 0;
+    height: 0;
+    display: inline-block;
+    position: relative;
+  }
+  /* SVG bolt approach */
+  .bolt-svg {
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+  }
+
+  /* ── Orange Label Banner ── */
+  .label-banner {
+    background: linear-gradient(90deg, #F59E0B, #EA8C00);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 3px 0;
+    width: calc(100% + 16px);
+    text-align: center;
+    margin: 4px -8px 8px;
+    text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Green Buy Buttons ── */
+  .btn-green {
+    background: linear-gradient(180deg, #6DBF4A 0%, #4CAF33 40%, #3D9E28 100%);
+    border: 2.5px solid #F5C842;
+    border-radius: 10px;
+    padding: 6px 18px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow:
+      0 3px 0 #2d7a1a,
+      0 4px 8px rgba(0,0,0,0.25);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    transition: all 0.1s;
+    white-space: nowrap;
+    user-select: none;
+    border: 2.5px solid #8BC34A;
+    outline: 2px solid #F5C842;
+  }
+  .btn-green:hover { filter: brightness(1.05); }
+  .btn-green:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #2d7a1a;
+  }
+
+  /* Coin icon in button */
+  .coin-circle {
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at 35% 35%, #FFE082, #F5A623, #E08B00);
+    border-radius: 50%;
+    border: 2px solid #C67600;
+    display: inline-block;
+    flex-shrink: 0;
+    box-shadow: inset 0 -2px 3px rgba(0,0,0,0.2);
+  }
+
+  /* Play triangle icon */
+  .play-tri {
+    width: 0; height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid #fff;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3));
+    flex-shrink: 0;
+  }
+
+  /* ── Cap Counter Badge ── */
+  .cap-counter {
+    position: absolute;
+    top: -7px;
+    right: -5px;
+    background: linear-gradient(180deg, #7B61FF 0%, #5B3FE0 100%);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 8px;
+    border: 2px solid #F5C842;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    z-index: 5;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+  }
+  .cap-counter.warning {
+    background: linear-gradient(180deg, #FF9800 0%, #E65100 100%);
+  }
+  .cap-counter.depleted {
+    background: linear-gradient(180deg, #ef4444 0%, #c81e1e 100%);
+    animation: pulse-red 1.5s infinite;
+  }
+  @keyframes pulse-red {
+    0%, 100% { box-shadow: 0 2px 6px rgba(239,68,68,0.4); }
+    50% { box-shadow: 0 2px 12px rgba(239,68,68,0.8); }
+  }
+
+  /* ── Timer Button (replaces buy when depleted) ── */
+  .btn-timer {
+    background: linear-gradient(180deg, #78909C 0%, #546E7A 40%, #455A64 100%);
+    border: 2.5px solid #90A4AE;
+    outline: 2px solid #B0BEC5;
+    border-radius: 10px;
+    padding: 6px 12px;
+    color: #CFD8DC;
+    font-size: 13px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow:
+      0 3px 0 #37474F,
+      0 4px 8px rgba(0,0,0,0.25);
+    cursor: not-allowed;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+  .btn-timer .clock-icon { font-size: 13px; }
+
+  /* ── Card dimmed state ── */
+  .card.dimmed {
+    background: linear-gradient(180deg, #E8E0D0 0%, #D5CDB8 50%, #C8C0A8 100%);
+    border-color: #B8B098;
+  }
+  .card.dimmed .bolt-svg { opacity: 0.5; filter: grayscale(0.4) drop-shadow(0 2px 3px rgba(0,0,0,0.1)); }
+  .card.dimmed .label-banner { opacity: 0.6; }
+
+  /* ── Action bar (below phone) ── */
+  .action-bar {
+    width: 375px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    padding: 10px 16px;
+    background: #1a1008;
+  }
+  .btn-action {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 6px 16px;
+    color: rgba(255,255,255,0.7);
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-action:hover {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  .btn-action:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* ── Log ── */
+  .log-panel {
+    width: 375px;
+    background: #111;
+    padding: 10px 16px;
+    max-height: 160px;
+    overflow-y: auto;
+    border-top: 1px solid #333;
+  }
+  .log-panel .log-label {
+    color: #666;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .log-entry {
+    color: #999;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    padding: 2px 0;
+    border-bottom: 1px solid #1a1a1a;
+  }
+  .log-entry.event { color: #7ddb7d; }
+  .log-entry.warn { color: #FFB74D; }
+  .log-entry.done { color: #ef5350; }
+
+  /* ── Config Reference ── */
+  .config-bar {
+    width: 375px;
+    background: #111;
+    padding: 12px 16px;
+    border-bottom: 1px solid #333;
+  }
+  .config-bar pre {
+    color: #7ddb7d;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    margin: 0;
+  }
+  .config-bar .config-label {
+    color: #888;
+    font-size: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Config reference bar -->
+<div class="config-bar">
+  <div class="config-label">Kinoa Remote Config</div>
+<pre>{
+  "Title": "CoinToEnergy",
+  "CapType": "Date",
+  "Amount": 4,
+  "CooldownM": 240,
+  "BulkCount": 4,
+  "IsWorking": true
+}</pre>
+</div>
+
+<!-- Phone screen -->
+<div class="phone">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-item">
+      <span class="hud-icon">⚡</span>
+      <span class="hud-val" id="hudEnergy">15</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-icon">🪙</span>
+      <span class="hud-val" id="hudGold">5,000</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-icon">⭐</span>
+      <span class="hud-val">10</span>
+    </div>
+  </div>
+
+  <!-- Energy Popup -->
+  <div class="popup">
+    <div class="close-btn"><span>&times;</span></div>
+
+    <div class="title-bar">
+      <div class="title-pill"><span>Energy</span></div>
+    </div>
+
+    <!-- Top Row: Coin + RV -->
+    <div class="top-row">
+      <!-- COIN PURCHASE (capped) -->
+      <div class="card" id="coinCard">
+        <div class="cap-counter" id="capBadge">4 / 4</div>
+        <!-- Lightning SVGs -->
+        <div class="bolt-group">
+          <svg class="bolt-svg" width="44" height="50" viewBox="0 0 44 50">
+            <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+            <defs><linearGradient id="boltGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF176"/><stop offset="100%" stop-color="#FFB300"/></linearGradient></defs>
+          </svg>
+          <svg class="bolt-svg" width="34" height="42" viewBox="0 0 44 50" style="margin-left:-8px; margin-top:6px;">
+            <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+          </svg>
+        </div>
+        <div class="label-banner">100 Energy</div>
+        <!-- Buy button (swaps to timer when depleted) -->
+        <div id="coinBtnWrap">
+          <div class="btn-green" id="coinBtn" onclick="purchase()">
+            <span class="coin-circle"></span>
+            250
+          </div>
+        </div>
+      </div>
+
+      <!-- RV CARD -->
+      <div class="card">
+        <div class="bolt-group">
+          <svg class="bolt-svg" width="34" height="42" viewBox="0 0 44 50">
+            <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+          </svg>
+          <svg class="bolt-svg" width="28" height="36" viewBox="0 0 44 50" style="margin-left:-6px; margin-top:4px;">
+            <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+          </svg>
+        </div>
+        <div class="label-banner">25 Energy</div>
+        <div class="btn-green">
+          <span class="play-tri"></span>
+          Free
+        </div>
+      </div>
+    </div>
+
+    <!-- IAP Row 1: 300 Energy -->
+    <div class="card card-wide">
+      <div class="bolt-group" style="height:auto;">
+        <svg class="bolt-svg" width="30" height="38" viewBox="0 0 44 50">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+        <svg class="bolt-svg" width="26" height="34" viewBox="0 0 44 50" style="margin-left:-6px;">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+        <svg class="bolt-svg" width="22" height="30" viewBox="0 0 44 50" style="margin-left:-5px; margin-top:3px;">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+      </div>
+      <div class="card-right">
+        <span class="amount-num">300</span>
+        <div class="btn-green" style="padding:6px 14px;">0,99 €</div>
+      </div>
+    </div>
+
+    <!-- IAP Row 2: 900 Energy -->
+    <div class="card card-wide">
+      <div class="bolt-group" style="height:auto;">
+        <svg class="bolt-svg" width="28" height="36" viewBox="0 0 44 50">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+        <svg class="bolt-svg" width="24" height="32" viewBox="0 0 44 50" style="margin-left:-5px;">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+        <svg class="bolt-svg" width="20" height="28" viewBox="0 0 44 50" style="margin-left:-4px; margin-top:2px;">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+        <svg class="bolt-svg" width="18" height="26" viewBox="0 0 44 50" style="margin-left:-4px; margin-top:4px;">
+          <polygon points="24,0 8,22 18,22 12,50 36,18 24,18 32,0" fill="#FFD740" stroke="#F9A825" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="24,2 10,22 18,22 14,46 34,19 24,19 31,2" fill="url(#boltGrad)" stroke="none"/>
+        </svg>
+      </div>
+      <div class="card-right">
+        <span class="amount-num">900</span>
+        <div class="btn-green" style="padding:6px 14px;">2,99 €</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Action buttons below phone -->
+<div class="action-bar">
+  <button class="btn-action" id="btnWait" onclick="skipTimer()" disabled>Wait Timer</button>
+  <button class="btn-action" onclick="resetAll()">Reset Day</button>
+</div>
+
+<!-- Log panel -->
+<div class="log-panel">
+  <div class="log-label">Event Log</div>
+  <div id="logEntries"></div>
+</div>
+
+<script>
+  const CAP_AMOUNT = 4;
+  const COOLDOWN_M = 240; // minutes between rounds
+  const MAX_ROUNDS = 2;   // 2 rounds per day (4 + 4 = 8 total)
+  const ENERGY_PER_PURCHASE = 100;
+  const COST_PER_PURCHASE = 250;
+
+  let remaining = CAP_AMOUNT;
+  let round = 1;
+  let timerInterval = null;
+  let timerSecondsLeft = 0;
+  let dailyDone = false;
+  let playerEnergy = 15;
+  let playerGold = 5000;
+
+  const badge = document.getElementById('capBadge');
+  const btnWrap = document.getElementById('coinBtnWrap');
+  const coinCard = document.getElementById('coinCard');
+  const btnWait = document.getElementById('btnWait');
+  const logEl = document.getElementById('logEntries');
+  const hudEnergy = document.getElementById('hudEnergy');
+  const hudGold = document.getElementById('hudGold');
+
+  function updateHud() {
+    hudEnergy.textContent = playerEnergy;
+    hudGold.textContent = playerGold.toLocaleString();
+  }
+
+  function log(msg, cls) {
+    var d = document.createElement('div');
+    d.className = 'log-entry' + (cls ? ' ' + cls : '');
+    var t = new Date();
+    var ts = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') + ':' + String(t.getSeconds()).padStart(2,'0');
+    d.textContent = '[' + ts + '] ' + msg;
+    logEl.prepend(d);
+  }
+
+  function updateBadge() {
+    badge.textContent = remaining + ' / ' + CAP_AMOUNT;
+    badge.classList.remove('warning', 'depleted');
+    if (remaining === 0) badge.classList.add('depleted');
+    else if (remaining === 1) badge.classList.add('warning');
+  }
+
+  function formatTime(s) {
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  }
+
+  function secondsUntilMidnight() {
+    var now = new Date();
+    var midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    return Math.floor((midnight - now) / 1000);
+  }
+
+  function showTimer() {
+    timerSecondsLeft = COOLDOWN_M * 60;
+    btnWrap.innerHTML = '<div class="btn-timer"><span class="clock-icon">&#9201;</span><span id="timerDisplay">' + formatTime(timerSecondsLeft) + '</span></div>';
+    coinCard.classList.add('dimmed');
+    btnWait.disabled = false;
+
+    timerInterval = setInterval(function() {
+      timerSecondsLeft--;
+      if (timerSecondsLeft <= 0) {
+        timerExpired();
+        return;
+      }
+      var el = document.getElementById('timerDisplay');
+      if (el) el.textContent = formatTime(timerSecondsLeft);
+    }, 1000);
+  }
+
+  function showTomorrowTimer() {
+    dailyDone = true;
+    coinCard.classList.add('dimmed');
+    badge.textContent = '0 / ' + CAP_AMOUNT;
+    badge.classList.add('depleted');
+
+    var secsLeft = secondsUntilMidnight();
+    btnWrap.innerHTML = '<div class="btn-timer" style="cursor:default;"><span class="clock-icon">&#9201;</span><span id="tomorrowTimer">' + formatTime(secsLeft) + '</span></div>';
+
+    timerInterval = setInterval(function() {
+      var s = secondsUntilMidnight();
+      if (s <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        // New day — full reset
+        remaining = CAP_AMOUNT;
+        round = 1;
+        dailyDone = false;
+        showBuyButton();
+        log('New day! All purchases restored.', 'event');
+        return;
+      }
+      var el = document.getElementById('tomorrowTimer');
+      if (el) el.textContent = formatTime(s);
+    }, 1000);
+
+    log('Daily cap exhausted (8/8). Resets at midnight (' + formatTime(secsLeft) + ')', 'done');
+  }
+
+  function timerExpired() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    btnWait.disabled = true;
+    round++;
+    if (round > MAX_ROUNDS) {
+      showTomorrowTimer();
+    } else {
+      remaining = CAP_AMOUNT;
+      log('Round ' + round + ' unlocked — ' + CAP_AMOUNT + ' purchases restored', 'event');
+      showBuyButton();
+    }
+  }
+
+  function showBuyButton() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    btnWrap.innerHTML = '<div class="btn-green" id="coinBtn" onclick="purchase()"><span class="coin-circle"></span> 250</div>';
+    coinCard.classList.remove('dimmed');
+    btnWait.disabled = true;
+    updateBadge();
+  }
+
+  function purchase() {
+    if (remaining <= 0 || dailyDone) return;
+    if (playerGold < COST_PER_PURCHASE) {
+      log('Not enough gold! Need ' + COST_PER_PURCHASE + ', have ' + playerGold, 'done');
+      return;
+    }
+    remaining--;
+    playerGold -= COST_PER_PURCHASE;
+    playerEnergy += ENERGY_PER_PURCHASE;
+    updateHud();
+
+    var totalUsed = (round - 1) * CAP_AMOUNT + (CAP_AMOUNT - remaining);
+    log('Purchased ' + ENERGY_PER_PURCHASE + ' energy for ' + COST_PER_PURCHASE + ' coins (' + totalUsed + '/8 today) — Gold: ' + playerGold.toLocaleString() + ', Energy: ' + playerEnergy, 'event');
+    updateBadge();
+
+    if (remaining <= 0) {
+      if (round >= MAX_ROUNDS) {
+        showTomorrowTimer();
+      } else {
+        log('Round ' + round + ' exhausted. Cooldown: ' + COOLDOWN_M + 'm (' + (COOLDOWN_M/60) + 'h)', 'warn');
+        showTimer();
+      }
+    }
+  }
+
+  function skipTimer() {
+    if (timerInterval) {
+      log('Skipped timer (demo only)', 'warn');
+      if (dailyDone) {
+        // Skip tomorrow timer too
+        clearInterval(timerInterval);
+        timerInterval = null;
+        remaining = CAP_AMOUNT;
+        round = 1;
+        dailyDone = false;
+        showBuyButton();
+        log('New day! All purchases restored.', 'event');
+      } else {
+        timerExpired();
+      }
+    }
+  }
+
+  function resetAll() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    remaining = CAP_AMOUNT;
+    round = 1;
+    dailyDone = false;
+    playerEnergy = 15;
+    playerGold = 5000;
+    btnWait.disabled = true;
+    updateHud();
+    showBuyButton();
+    log('Day reset — round 1, 4/4 available, gold: 5,000, energy: 15', 'event');
+  }
+
+  // Init
+  updateHud();
+  updateBadge();
+  log('Energy shop opened — round 1, ' + CAP_AMOUNT + '/' + CAP_AMOUNT + ' coin purchases available', 'event');
+</script>
+
+</body>
+</html>
